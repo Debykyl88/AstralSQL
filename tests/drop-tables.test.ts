@@ -1,10 +1,17 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
+import initSqlJs, { type SqlJsStatic } from "sql.js";
 import {
   dropScript,
   listObjectsSql,
   parseObjects,
   quoteIdentifier,
 } from "../src/lib/dropTables";
+import { executeSQLiteScript } from "../src/lib/sqlScript";
+
+let SQL: SqlJsStatic;
+beforeAll(async () => {
+  SQL = await initSqlJs();
+});
 
 describe("drop table scripts", () => {
   it("quotes identifiers for each engine", () => {
@@ -43,6 +50,7 @@ describe("drop table scripts", () => {
         "DROP VIEW IF EXISTS `v`;",
         "DROP TABLE IF EXISTS `a`;",
         "DROP SEQUENCE IF EXISTS `s`;",
+        "SET FOREIGN_KEY_CHECKS = 1;",
       ].join("\n"),
     );
   });
@@ -56,8 +64,37 @@ describe("drop table scripts", () => {
       ),
     ).toBe('DROP TABLE IF EXISTS "app"."a" CASCADE;');
     expect(dropScript("sqlite", [{ name: "a", kind: "table" }], true)).toBe(
-      'PRAGMA foreign_keys = OFF;\nDROP TABLE IF EXISTS "a";',
+      'PRAGMA foreign_keys = OFF;\nDROP TABLE IF EXISTS "a";\nPRAGMA foreign_keys = ON;',
     );
+  });
+
+  it("restores SQLite foreign keys after dropping every table", () => {
+    const db = new SQL.Database();
+    try {
+      db.run("PRAGMA foreign_keys = ON");
+      db.run(
+        "CREATE TABLE parent(id INTEGER PRIMARY KEY); CREATE TABLE child(id INTEGER PRIMARY KEY, parent_id INTEGER REFERENCES parent(id));",
+      );
+      executeSQLiteScript(
+        db,
+        dropScript(
+          "sqlite",
+          [
+            { name: "child", kind: "table" },
+            { name: "parent", kind: "table" },
+          ],
+          true,
+        ),
+      );
+      expect(db.exec("PRAGMA foreign_keys")[0].values).toEqual([[1]]);
+      expect(
+        db.exec(
+          "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'",
+        ),
+      ).toEqual([]);
+    } finally {
+      db.close();
+    }
   });
 
   it("reads object kinds from the listing query", () => {

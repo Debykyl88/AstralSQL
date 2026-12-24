@@ -38,8 +38,9 @@ export function parseObjects(result: QueryResult): DatabaseObject[] {
 /**
  * Builds a DROP script for the single-session script runner. Dropping
  * everything turns off foreign key checks (MySQL, SQLite) or cascades
- * (PostgreSQL) so table order does not matter; dropping one table keeps the
- * checks, so a table other tables still reference is refused.
+ * (PostgreSQL) so table order does not matter, then restores those checks;
+ * dropping one table keeps the checks, so a table other tables still
+ * reference is refused.
  */
 export function dropScript(
   driver: Driver,
@@ -59,8 +60,13 @@ export function dropScript(
     (item) =>
       `DROP ${item.kind.toUpperCase()} ${all ? "IF EXISTS " : ""}${target(item)}${all && driver === "postgres" ? " CASCADE" : ""};`,
   );
-  if (all && isMySql(driver)) statements.unshift("SET FOREIGN_KEY_CHECKS = 0;");
-  if (all && driver === "sqlite")
+  if (all && isMySql(driver)) {
+    statements.unshift("SET FOREIGN_KEY_CHECKS = 0;");
+    statements.push("SET FOREIGN_KEY_CHECKS = 1;");
+  }
+  if (all && driver === "sqlite") {
     statements.unshift("PRAGMA foreign_keys = OFF;");
+    statements.push("PRAGMA foreign_keys = ON;");
+  }
   return statements.join("\n");
 }
