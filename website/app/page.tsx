@@ -20,14 +20,6 @@ import {
 } from "lucide-react";
 import RevealMotion from "@/components/RevealMotion";
 import AstralWaveCanvas from "@/components/canvas/AstralWaveCanvas";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 const rows = [
   ["01", "Olivia Bennett", "olivia.bennett@example.com", "Pro"],
   ["04", "Noah Williams", "noah.williams@example.com", "Pro"],
@@ -58,17 +50,25 @@ export default function Home() {
             <ArrowRight size={12} />
           </div>
           <h1>
-            Less friction.<br /><span>More discovery.</span>
+            Less friction.
+            <br />
+            <span>More discovery.</span>
           </h1>
           <p>
-            A focused space for your databases. Write SQL, follow relationships, and find your next answer — directly from your computer.
+            A focused space for your databases. Write SQL, follow relationships,
+            and find your next answer — directly from your computer.
           </p>
           <div className="hero-actions">
             <a className="cta-primary" href="#desktop">
               Try it locally
               <ArrowUpRight size={17} />
             </a>
-            <a className="cta-secondary" href="https://github.com/Kraksz/AstralSQL" target="_blank" rel="noreferrer">
+            <a
+              className="cta-secondary"
+              href="https://github.com/Kraksz/AstralSQL"
+              target="_blank"
+              rel="noreferrer"
+            >
               <Github size={16} />
               View on GitHub
             </a>
@@ -78,7 +78,36 @@ export default function Home() {
             No account. No cloud relay. Just you and your data.
           </div>
         </div>
-        <aside className="hero-field-notes" aria-label="The Astral workflow"><span className="field-notes-label">YOUR NEXT QUERY STARTS HERE</span><a href="/docs/connections"><span>01</span><div><strong>Bring your database</strong><small>Four engines. One workspace.</small></div><ArrowUpRight size={18} /></a><a href="/playground/index.html"><span>02</span><div><strong>Find your focus</strong><small>SQL, schema, and results together.</small></div><ArrowUpRight size={18} /></a><a href="/docs/querying"><span>03</span><div><strong>Take the answer with you</strong><small>Save queries. Export results.</small></div><ArrowUpRight size={18} /></a><div className="field-notes-footer"><ShieldCheck size={14} /> On your machine. In your control.</div></aside>
+        <aside className="hero-field-notes" aria-label="The Astral workflow">
+          <span className="field-notes-label">YOUR NEXT QUERY STARTS HERE</span>
+          <a href="/docs/connections">
+            <span>01</span>
+            <div>
+              <strong>Bring your database</strong>
+              <small>Four engines. One workspace.</small>
+            </div>
+            <ArrowUpRight size={18} />
+          </a>
+          <a href="/playground/index.html">
+            <span>02</span>
+            <div>
+              <strong>Find your focus</strong>
+              <small>SQL, schema, and results together.</small>
+            </div>
+            <ArrowUpRight size={18} />
+          </a>
+          <a href="/docs/querying">
+            <span>03</span>
+            <div>
+              <strong>Take the answer with you</strong>
+              <small>Save queries. Export results.</small>
+            </div>
+            <ArrowUpRight size={18} />
+          </a>
+          <div className="field-notes-footer">
+            <ShieldCheck size={14} /> On your machine. In your control.
+          </div>
+        </aside>
         <div className="orbit-caption">
           <span>DIRECT BY DESIGN</span>
           <div />
@@ -147,7 +176,9 @@ export default function Home() {
             <div className="product-editor">
               <div className="preview-studio-heading">
                 <span>PERSONAL WORKSPACE / SQLITE</span>
-                <h3>Query studio<span>.</span></h3>
+                <h3>
+                  Query studio<span>.</span>
+                </h3>
                 <p>A little space to think. Everything you need to build.</p>
               </div>
               <div className="product-query-tab">
@@ -191,30 +222,32 @@ export default function Home() {
                   Illustrative query preview
                 </span>
               </div>
-              <Table className="product-results">
-                <TableHeader>
-                  <TableRow>
-                    {["id", "name", "email", "plan"].map((c) => (
-                      <TableHead key={c}>{c}</TableHead>
-                    ))}
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {rows.map((row) => (
-                    <TableRow key={row[0]}>
-                      {row.map((cell, i) => (
-                        <TableCell key={i}>
-                          {i === 3 ? (
-                            <span className="plan-tag">{cell}</span>
-                          ) : (
-                            cell
-                          )}
-                        </TableCell>
+              <div className="relative w-full overflow-x-auto">
+                <table className="product-results">
+                  <thead>
+                    <tr>
+                      {["id", "name", "email", "plan"].map((c) => (
+                        <th key={c}>{c}</th>
                       ))}
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.map((row) => (
+                      <tr key={row[0]}>
+                        {row.map((cell, i) => (
+                          <td key={i}>
+                            {i === 3 ? (
+                              <span className="plan-tag">{cell}</span>
+                            ) : (
+                              cell
+                            )}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
               <div className="product-footer">
                 <ShieldCheck size={11} />
                 Your queries never pass through our servers.
@@ -281,24 +314,146 @@ export default function Home() {
         </div>
       </section>
       <section className="connection-invitation">
- <div><span className="section-kicker">FROM LOCALHOST TO YOUR NEXT CONNECTION</span><h2>A little guidance.<br /><span>A world of access.</span></h2><p>Already using phpMyAdmin? Connect the same database to Astral on your own PC. Follow our guide to SSH tunnels, server access, and hosting setup.</p><a className="cta-secondary" href="/docs/connections">Find your connection path <ArrowRight size={17} /></a></div>
- <a href="/docs/connections" className="connection-invitation-path" aria-label="Open the remote connection guide"><Terminal size={28} /><span>Your workspace</span><i /><LockKeyhole size={28} /><span>Private connection</span><i /><Database size={28} /><span>Your database</span><ArrowUpRight size={19} /></a>
- </section><section className="download-station" id="desktop">
-        <div className="download-heading"><div><span className="section-kicker">CHOOSE YOUR WORKSPACE</span><h2>Astral, on your terms.</h2></div><p>Download the Windows beta, build it yourself, or explore the code. Your next connection is yours to make.</p></div>
-        <div className="download-platforms">
-          <article className="platform-card platform-ready"><span className="platform-label">READY TO DOWNLOAD</span><Monitor size={30} /><h3>Windows</h3><p>Windows 10 / 11 · x64<br />Native desktop beta · v0.1.7</p><a className="cta-primary" href="/downloads/Astral-SQL-Setup.exe?v=0.1.7" download>Download installer <ArrowDown size={16} /></a><a className="platform-footnote" href="/docs/faq">Unsigned beta · installation FAQ ↗</a></article>
-          <article className="platform-card"><span className="platform-label">BUILD IT YOURSELF</span><Terminal size={30} /><h3>Linux</h3><p>Debian / Ubuntu and more.<br />Prebuilt packages not released yet.</p><a className="cta-secondary" href="/docs/install#linux">Linux setup <ArrowRight size={16} /></a><span className="platform-footnote">Rust + system WebKit</span></article>
-          <article className="platform-card"><span className="platform-label">BUILD IT YOURSELF</span><Laptop size={30} /><h3>macOS</h3><p>For Mac computers.<br />Signed downloads not available yet.</p><a className="cta-secondary" href="/docs/install#macos">Mac setup <ArrowRight size={16} /></a><span className="platform-footnote">Build on your Mac</span></article>
-          <article className="platform-card"><span className="platform-label">OPEN SOURCE</span><Code2 size={30} /><h3>Make it yours</h3><p>Read, build, and contribute.<br />MIT-licensed source on GitHub.</p><a className="cta-secondary" href="https://github.com/Kraksz/AstralSQL" target="_blank" rel="noreferrer"><Github size={16} /> View on GitHub</a><a className="platform-footnote" href="/docs/source">Development guide ↗</a></article>
+        <div>
+          <span className="section-kicker">
+            FROM LOCALHOST TO YOUR NEXT CONNECTION
+          </span>
+          <h2>
+            A little guidance.
+            <br />
+            <span>A world of access.</span>
+          </h2>
+          <p>
+            Already using phpMyAdmin? Connect the same database to Astral on
+            your own PC. Follow our guide to SSH tunnels, server access, and
+            hosting setup.
+          </p>
+          <a className="cta-secondary" href="/docs/connections">
+            Find your connection path <ArrowRight size={17} />
+          </a>
         </div>
-        <div className="download-bottom"><span>On iPhone or iPad? <a href="/docs/install#ios">Read the mobile availability note ↗</a></span><a href="/downloads/SHA256SUMS.txt">Download checksums ↗</a></div>
+        <a
+          href="/docs/connections"
+          className="connection-invitation-path"
+          aria-label="Open the remote connection guide"
+        >
+          <Terminal size={28} />
+          <span>Your workspace</span>
+          <i />
+          <LockKeyhole size={28} />
+          <span>Private connection</span>
+          <i />
+          <Database size={28} />
+          <span>Your database</span>
+          <ArrowUpRight size={19} />
+        </a>
+      </section>
+      <section className="download-station" id="desktop">
+        <div className="download-heading">
+          <div>
+            <span className="section-kicker">CHOOSE YOUR WORKSPACE</span>
+            <h2>Astral, on your terms.</h2>
+          </div>
+          <p>
+            Download the Windows beta, build it yourself, or explore the code.
+            Your next connection is yours to make.
+          </p>
+        </div>
+        <div className="download-platforms">
+          <article className="platform-card platform-ready">
+            <span className="platform-label">READY TO DOWNLOAD</span>
+            <Monitor size={30} />
+            <h3>Windows</h3>
+            <p>
+              Windows 10 / 11 · x64
+              <br />
+              Native desktop beta · v0.1.7
+            </p>
+            <a
+              className="cta-primary"
+              href="/downloads/Astral-SQL-Setup.exe?v=0.1.7"
+              download
+            >
+              Download installer <ArrowDown size={16} />
+            </a>
+            <a className="platform-footnote" href="/docs/faq">
+              Unsigned beta · installation FAQ ↗
+            </a>
+          </article>
+          <article className="platform-card">
+            <span className="platform-label">BUILD IT YOURSELF</span>
+            <Terminal size={30} />
+            <h3>Linux</h3>
+            <p>
+              Debian / Ubuntu and more.
+              <br />
+              Prebuilt packages not released yet.
+            </p>
+            <a className="cta-secondary" href="/docs/install#linux">
+              Linux setup <ArrowRight size={16} />
+            </a>
+            <span className="platform-footnote">Rust + system WebKit</span>
+          </article>
+          <article className="platform-card">
+            <span className="platform-label">BUILD IT YOURSELF</span>
+            <Laptop size={30} />
+            <h3>macOS</h3>
+            <p>
+              For Mac computers.
+              <br />
+              Signed downloads not available yet.
+            </p>
+            <a className="cta-secondary" href="/docs/install#macos">
+              Mac setup <ArrowRight size={16} />
+            </a>
+            <span className="platform-footnote">Build on your Mac</span>
+          </article>
+          <article className="platform-card">
+            <span className="platform-label">OPEN SOURCE</span>
+            <Code2 size={30} />
+            <h3>Make it yours</h3>
+            <p>
+              Read, build, and contribute.
+              <br />
+              MIT-licensed source on GitHub.
+            </p>
+            <a
+              className="cta-secondary"
+              href="https://github.com/Kraksz/AstralSQL"
+              target="_blank"
+              rel="noreferrer"
+            >
+              <Github size={16} /> View on GitHub
+            </a>
+            <a className="platform-footnote" href="/docs/source">
+              Development guide ↗
+            </a>
+          </article>
+        </div>
+        <div className="download-bottom">
+          <span>
+            On iPhone or iPad?{" "}
+            <a href="/docs/install#ios">Read the mobile availability note ↗</a>
+          </span>
+          <a href="/downloads/SHA256SUMS.txt">Download checksums ↗</a>
+        </div>
       </section>
       <footer className="site-footer">
         <a href="#" className="site-brand">
           <img src="/logo.svg" alt="" />
           astral<span>SQL</span>
         </a>
-        <div className="footer-links"><a href="/docs">Documentation</a><a href="/docs/faq">FAQ</a><a href="https://github.com/Kraksz/AstralSQL" target="_blank" rel="noreferrer">GitHub ↗</a></div>
+        <div className="footer-links">
+          <a href="/docs">Documentation</a>
+          <a href="/docs/faq">FAQ</a>
+          <a
+            href="https://github.com/Kraksz/AstralSQL"
+            target="_blank"
+            rel="noreferrer"
+          >
+            GitHub ↗
+          </a>
+        </div>
         <span>
           Local-first, always. <span>✦</span>
         </span>
