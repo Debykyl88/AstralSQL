@@ -1,14 +1,95 @@
-# Astral SQL
+<h1 align="center">
+  <img src="docs/images/astral-sql.svg" alt="Astral SQL" width="100%">
+</h1>
 
-Run SQLite in your browser or connect directly to SQLite, PostgreSQL, MySQL and MariaDB from the desktop app. Astral SQL uses React and TypeScript for the editor and Rust with Tauri 2 for native connections.
+<p align="center">
+  <strong>Write SQL, explore schemas and export results in one workspace.</strong><br>
+  Run SQLite in your browser. The desktop app adds PostgreSQL, MySQL and MariaDB.
+</p>
 
-[Try the examples](#try-a-query) · [Read the handbook](docs/handbook/README.md) · [Contribute](CONTRIBUTING.md) · [Find a first issue](https://github.com/Kraksz/AstralSQL/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22)
+<p align="center">
+  <a href="https://github.com/Kraksz/AstralSQL/releases/tag/v0.1.8"><strong>Download the browser beta</strong></a> &nbsp;·&nbsp;
+  <a href="#quick-start">Quick start</a> &nbsp;·&nbsp;
+  <a href="docs/handbook/README.md">Handbook</a> &nbsp;·&nbsp;
+  <a href="#run-the-workspace">Build from source</a> &nbsp;·&nbsp;
+  <a href="CONTRIBUTING.md">Contribute</a>
+</p>
 
-**Status: functional beta, not a verified production release.** The web app runs real local SQLite. The Rust core passes native SQLite tests and live MySQL 8.4.11, MariaDB 11.4.10, and PostgreSQL 17.11 integration tests. Windows credential-vault storage is tested. Installer signing, platform-wide validation, startup benchmarks, and total process-tree memory measurements remain release work. Sub-40 MB RAM and instant startup are design targets, not measured results.
+<p align="center">
+  <a href="https://github.com/Kraksz/AstralSQL/actions/workflows/frontend.yml?query=branch%3Amain"><img alt="Frontend and website checks on main" src="https://github.com/Kraksz/AstralSQL/actions/workflows/frontend.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/Kraksz/AstralSQL/actions/workflows/native.yml?query=branch%3Amain"><img alt="Rust checks on Windows and Linux" src="https://github.com/Kraksz/AstralSQL/actions/workflows/native.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/Kraksz/AstralSQL/actions/workflows/databases.yml?query=branch%3Amain"><img alt="MySQL, MariaDB and PostgreSQL integration checks" src="https://github.com/Kraksz/AstralSQL/actions/workflows/databases.yml/badge.svg?branch=main"></a>
+</p>
+
+[![Query Studio showing the orders table in the schema explorer, SQL in the editor and three order counts in the results grid](docs/images/playground.png)](docs/images/playground.png)
+
+## Quick start
+
+Explore 100 sample orders with the built-in SQLite engine. You need **Node.js 24** to serve the browser app locally. The ZIP includes the app, fonts and database engine.
+
+1. Download the [browser playground ZIP](https://github.com/Kraksz/AstralSQL/releases/download/v0.1.8/astral-sql-playground-0.1.8.zip) from [v0.1.8 beta](https://github.com/Kraksz/AstralSQL/releases/tag/v0.1.8). The release also includes [SHA-256 checksums](https://github.com/Kraksz/AstralSQL/releases/download/v0.1.8/SHA256SUMS.txt).
+2. Extract the whole archive. Open a terminal in the folder containing `start.mjs` and run `node start.mjs`.
+3. Open [127.0.0.1:1420](http://127.0.0.1:1420/) and select **Astral playground**. To stop the local server later, press **Ctrl+C** in the terminal.
+
+## Try a query
+
+Choose **Examples → Orders by status**. The query opens in a new tab. Select **Run query** to execute it.
+
+```sql
+SELECT status, COUNT(*) AS order_count
+FROM orders
+GROUP BY status
+ORDER BY order_count DESC, status;
+```
+
+A fresh browser playground returns **50 completed**, **25 processing** and **25 shipped** orders. Try adding `WHERE status = 'shipped'` before `GROUP BY`. Run the full query again and you should see just one row with a count of **25**.
+
+| Try next | SQL technique | What to look for in the browser demo |
+| --- | --- | --- |
+| [Low stock](examples/playground/low-stock.sql) | `WHERE` and `ORDER BY` | Change the threshold from 50 to 40. Two products remain. |
+| [Top products](examples/playground/units-sold.sql) | `JOIN` and `SUM` | Two products tie at 24 units each. Compare units sold with order lines. |
+| [Running sales](examples/playground/running-sales.sql) | Window functions | The last day adds 1,461 to bring the running total to 7,791. |
+
+The desktop demo uses different data. See the [examples guide](examples/playground/README.md) for all four queries and how to check your results.
+
+## Browser or desktop?
+
+| | Browser playground | Desktop app |
+| --- | --- | --- |
+| **SQLite** | Explore the sample data or import a copy of a file up to 128 MiB. | Open a database file directly on disk. |
+| **Server connections** | SQLite only. | Connect directly to PostgreSQL, MySQL or MariaDB. [Configure a connection](docs/handbook/connections.md). |
+| **Storage** | Changes stay in this browser profile and site origin. Export a backup to keep a file. | Writes go to the selected database. Saved passwords use the OS credential vault when requested. |
+| **Getting started** | [Use the ZIP](#quick-start) or [run the source](#run-the-workspace). | Review [platform requirements](docs/handbook/installation.md) and [build the desktop app](#run-the-native-desktop-app). |
+
+**Beta status** · The GitHub download above is the browser package. Windows beta installers are unsigned. See the [release checklist](docs/release-checklist.md) for platform testing and known gaps.
+
+## Features
+
+- **Write and reuse SQL.** Get completion, syntax highlighting and formatting in the editor. Run a selection, save queries to the library or revisit the last 100 executions.
+- **Explore a schema.** Inspect columns, primary keys and foreign keys. Open the **Relations** view to follow connections between tables.
+- **Compare results.** Keep separate filters for each tab and connection. Switch between side-by-side and stacked layouts, sort loaded rows and copy individual cells.
+- **Move data.** Export result sets as CSV or JSON, save a SQLite backup or [review a SQL script](docs/handbook/querying.md#sql-files) before importing it.
+
+> [!TIP]
+> The grid filter only changes what you see. **CSV and JSON include all returned rows**, even hidden ones. Add a `WHERE` clause to the SQL and rerun it to export a subset.
+
+| Action | Windows and Linux | macOS |
+| --- | --- | --- |
+| Run the selection or current query | <kbd>Ctrl</kbd> + <kbd>Enter</kbd> | <kbd>⌘</kbd> + <kbd>Enter</kbd> |
+| Find a command or example | <kbd>Ctrl</kbd> + <kbd>K</kbd> | <kbd>⌘</kbd> + <kbd>K</kbd> |
+| Save the query | <kbd>Ctrl</kbd> + <kbd>S</kbd> | <kbd>⌘</kbd> + <kbd>S</kbd> |
+
+## Query and storage behavior
+
+The browser runs SQLite in a Web Worker. The desktop app uses Rust and SQLx to connect directly to the chosen database. Astral SQL has no cloud query relay or analytics service. Saved queries and history can contain sensitive text. Keep credentials out of SQL.
+
+**Run query** executes one statement in auto-commit mode. Writes can take effect immediately. Cancelling a native operation may leave writes committed. Check the target database before retrying. Back up your data before importing scripts.
+
+The grid returns up to 1,000 rows by default. You can raise the limit to 10,000. See [query limits and file formats](docs/handbook/querying.md#query-limits) for timeouts, import sizes and unsupported formats.
 
 ## Run the workspace
 
-For the browser playground, install Git, Node.js 24 LTS and npm. It includes a SQLite database with synthetic data.
+For browser development, install Git, Node.js 24 and npm. From a terminal, run the following commands.
 
 ```sh
 git clone https://github.com/Kraksz/AstralSQL.git
@@ -17,106 +98,34 @@ npm ci
 npm run dev
 ```
 
-Open http://127.0.0.1:1420. The playground starts with 100 synthetic users and related orders, products, and order items. All browser SQL runs in a Web Worker with locally bundled SQLite/WASM. No database relay or analytics is implemented. Fonts are bundled locally.
+Open [the local workspace](http://127.0.0.1:1420/). Stop the development server before starting the desktop app on the same port.
 
-## Try a query
+### Run the native desktop app
 
-1. Select **Astral playground** and click **Examples** beside the query tabs.
-2. Choose **Orders by status**. It opens in a new tab so you can edit the SQL before it runs.
-3. Choose **Run query** or press **Ctrl+Enter** (**Cmd+Enter** on macOS). A fresh browser playground shows 50 completed, 25 processing and 25 shipped orders.
-
-![Orders by status open in Query Studio with three result rows](docs/images/playground.png)
-
-Try [the other examples](examples/playground/README.md) or press **Ctrl+K** (**Cmd+K** on macOS) and search for `window` to see how to calculate a running total.
-
-## Make a first contribution
-
-Try the [browser-only contribution path](CONTRIBUTING.md#start-with-the-browser). It covers SQL examples, tests and a focused pull request. You can also [report a reproducible problem](https://github.com/Kraksz/AstralSQL/issues/new/choose) using only the demo data.
-
-## Run the native desktop app
-
-The Windows x64 beta installer is available on the landing page under **Desktop**. It is unsigned. WebView2 is required; the installer can bootstrap it when missing. To build or develop the app yourself, follow the steps below.
-
-Install the [Tauri platform prerequisites](https://v2.tauri.app/start/prerequisites/). Windows needs Rust's MSVC toolchain, Microsoft C++ Build Tools with the Windows SDK, and WebView2. Then:
+From the same checkout, install [Rust and the Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your platform. Use a stable Rust toolchain supporting 1.88 or later.
 
 ```sh
-npm ci
 npm run desktop
 ```
 
-To build an installer:
+Use `npm run desktop:build` for a local package. Read the [native backend guide](docs/backend.md) for driver behavior, TLS and credential storage.
 
-```sh
-npm run desktop:build
-```
+### Verification
 
-The database implementation is in `src-tauri/src/db`. Passwords are passed to Rust transiently and saved in the OS keychain only when requested. Saved connection profiles contain an explicit allowlist of nonsecret fields. PostgreSQL, MySQL, and MariaDB use direct connections and TLS settings selected in the connection dialog. Use certificate verification for remote production databases.
-
-## Features
-
-For remote servers and existing phpMyAdmin-managed databases, see [connection setup](docs/remote-connections.md).
-
-- An original Query Studio layout: navigation rail, connection cards, side-by-side or stacked editor/results, and a focused schema explorer.
-- SQL completion, syntax highlighting, formatting, editor tabs, and selected-statement execution.
-- Direct local/LAN/remote PostgreSQL, MySQL, and MariaDB connections in the desktop app, with custom ports, TLS, and a temporary connection test.
-- Ctrl/Cmd+Enter runs SQL; Ctrl/Cmd+K opens the command palette; Ctrl/Cmd+S saves a query.
-- Schema explorer, column metadata, primary and foreign keys, and relationships.
-- Virtualized results with loaded-row sorting, filtering, cell selection/copy, CSV/JSON exports.
-- Exact 64-bit integers represented as strings when outside JavaScript's safe range.
-- Per-tab/per-connection query results, saved queries, and the last 100 executed queries.
-- Native SQLite file chooser; browser SQLite import, IndexedDB persistence, database backups, and cancellation.
-- Always-on sky-blue ribbons with visible drift and mouse-coordinate bending.
-- Sky-only WebGL rendering, lazy Three.js, hidden/offscreen suspension, bounded pixel resolution, and GPU cleanup.
-
-## Query and storage behavior
-
-Queries execute one statement at a time in auto-commit mode. Writes run immediately. The regular Run query action rejects multiple statements and interactive transactions. Use Open SQL file or Run SQL script to review and import a complete script in one session. Cancellation is best effort: a native write may already have committed, so inspect the data before retrying.
-
-The default result cap is 1,000 rows, with up to 10,000 selectable. Native queries also have a 16 MiB returned-value budget and a 30-second query timeout. Large results are capped; native drivers drain the response until completion/timeout so a result limit does not silently stop a write with RETURNING halfway through. This is a memory cap, not database-level pagination. Arbitrary large individual server values can still require more memory while decoding.
-
-The browser playground supports database files up to 128 MB. Browser imports are copies, saved in origin-specific IndexedDB; the original file on disk is not overwritten. Export a SQLite backup to obtain the changed file. Closing the tab, clearing browser data, private browsing, storage quotas, and different site origins affect persistence. Use the native app for large databases and serious database operations. Queries and history may contain sensitive SQL literals; they are stored on the device, so avoid putting passwords in SQL text.
-
-Schema inspection covers the active database and up to 1,000 tables in the native app. Unsupported server-specific types produce a clear error and may be inspected with an explicit cast to text. Built-in SSH tunnel management, interactive transactions, in-grid editing, database administration tooling, and signed update distribution are not implemented.
-
-## Landing page
-
-The separate `website/` project uses the Sites/Vinext starter. It includes the shared aurora, product presentation, and a copy of the browser playground at `/playground/index.html`.
-
-```sh
-cd website
-npm ci
-npm run dev
-```
-
-Before building a refreshed landing page, build the desktop frontend from the repository root and run `npm run website:sync` to copy the current browser bundle. Then run `npm run build` inside `website`. Source archives are generated with `npm run source:zip` and exclude databases, credentials, build directories, dependencies, logs, and deployment credentials.
-
-## Verification
+Run the browser checks from the repository root.
 
 ```sh
 npm test
 npm run build
-cargo test -p astral-sql --no-default-features
-cargo check -p astral-sql --features desktop
+npm run release:check
 ```
 
-JavaScript tests exercise the real SQLite engine, bounded results, integer precision, failed writes, parser edge cases, foreign keys, persistence bytes, safe exports, worker lifecycle, and credential allowlisting. CI is provided for native compilation/tests on an environment with the required toolchain. A passing browser build does not validate the Rust executable.
+The [development guide](docs/development.md) covers Rust checks, the website and isolated database tests. The [release guide](docs/github-release.md) covers beta packaging and publication.
 
-Live network checks are reproducible with `cargo test --locked --no-default-features --test network_integration --test network_acceptance -- --ignored --nocapture`. They require an isolated database named `astral_test` and `ASTRAL_TEST_DRIVER`, `ASTRAL_TEST_HOST`, `ASTRAL_TEST_PORT`, `ASTRAL_TEST_USER`, and `ASTRAL_TEST_PASSWORD` environment variables. Drivers are `mysql`, `mariadb`, and `postgres`. Set `ASTRAL_TEST_SSL_MODE` to select TLS behavior (default: `disable`, for isolated fixtures only). Set `ASTRAL_TEST_UNTRUSTED_TLS=1` only when testing a deliberately untrusted certificate; this additionally asserts certificate rejection. Supply credentials locally, never in issues or chat. The tests create and drop uniquely named fixture tables, exercise writes, and deliberately reject invalid authentication and SQL. Never point these checks at a user database. A separate optional OS-vault check is available with `cargo test --no-default-features --test keychain_integration -- --ignored`; it removes its temporary credential after reading it.
+## Contribute
 
-On Windows, `scripts/test-databases-windows.ps1 -BinaryRoot <portable-binaries-directory>` provisions disposable loopback servers with generated credentials and test certificates. The directory must contain `mysql-8.4.11-winx64/bin`, `mariadb-11.4.10-winx64/bin`, and `pgsql/bin` (PostgreSQL 17.11). Git for Windows supplies OpenSSL at the path declared in the script. Download these binaries from their vendors before running the harness; it does not install services or expose a public listener. Run it without another Cargo build using the same target directory to avoid Windows executable locks. It tests both `localhost` and `127.0.0.1`, with TLS disabled and required, and prints a temporary JSON result-manifest path. Fixture files and logs remain in that temporary directory for inspection; servers are stopped after each engine.
+A good first change is a [read-only SQL example](CONTRIBUTING.md#add-a-playground-example) with a result someone else can reproduce. Browser work needs no database server or Rust installation.
 
-See [the final database validation report](docs/final-database-validation.md) for verified results and the outstanding remote-server checks. Vitest is restricted to the current `tests/` directory so archived source packages cannot inflate the test totals.
+[Find a first issue](https://github.com/Kraksz/AstralSQL/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) · [Report a bug](https://github.com/Kraksz/AstralSQL/issues/new/choose) · [Report a vulnerability privately](SECURITY.md) · [Read the FAQ](docs/handbook/faq.md)
 
-The local app was also checked through its rendered UI for real SQL execution and a clean browser console. Performance and memory usage need measurement on each supported platform, counting both the native process and its webview child processes. No fixed FPS guarantee is made.
-
-## SQL file imports (0.1.1)
-
-Choose Open SQL file (.sql), review the script and destination, then choose Import into database. Open in editor loads the file without executing it. Run SQL script reviews the current editor contents. UTF-8 files up to 16 MiB are supported. Native imports have a 120-second overall timeout (PostgreSQL also retains its 30-second statement timeout). Native sessions are dedicated for the import; SQLx drains results without retaining SELECT rows. MySQL/MariaDB exports may contain version comments, SET, USE, transactions, and DDL. DELIMITER client directives and psql/COPY FROM STDIN data streams are not supported; use plain SQL or INSERT-format exports. MySQL/MariaDB DDL may commit immediately, so imports are not universally atomic. Errors and cancellation may leave earlier writes committed. SQL statements can explicitly target other schemas; review the source before running it.
-
-Browser imports support SQLite SQL only and run against a staged copy; the original is preserved if execution or saving fails. Native SQLite rolls back an unclosed transaction, preserves its in-memory connection, and restores foreign-key enforcement. This is script execution, not cross-engine dump conversion.
-
-## GitHub and releases
-
-The repository includes frontend/site, native, disposable network-database, and Windows artifact workflows; an MIT license; contribution and security guidance; and issue/PR templates. Start with [GitHub publishing](docs/github-release.md) and the [release checklist](docs/release-checklist.md). Run `npm run release:check` to validate synchronized versions and required release documents. A source ZIP contains the full clean repository tree, including the website, without private hosting bindings.
-
-The Learn guide is available offline in the app and at `/docs/connections` on the website; `/connect` redirects there. The `/docs` handbook includes installation, query workflows, FAQ, and source guidance. Aurora animation is always enabled while the canvas is visible; no animation toggle or stored pause preference is used. Hidden tabs and offscreen canvases still suspend rendering.
+Astral SQL is available under the [MIT License](LICENSE). Bundled dependencies and fonts retain their [own licenses](THIRD_PARTY_NOTICES.md).

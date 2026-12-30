@@ -27,13 +27,37 @@ Use separate query tabs and save useful queries in your library.
 
 ## SQL files
 
-A `.sql` file contains text, not a database. Open it in the editor, check the target
-connection, then choose Run SQL script and review the import before execution.
-Refresh the schema and query an imported table to check the outcome.
+Use **Open SQL file** for a UTF-8 script up to 16 MiB. Choose **Open in editor**
+to read it without running it. For SQL already in the editor, use **Run SQL script**.
+Review the target connection, schema names and statements before selecting
+**Import into database**. Refresh the schema and query an imported table to
+check the outcome.
 
-SQL scripts must match the destination engine. MySQL/MariaDB dumps are not
-converted into SQLite. MySQL DDL can commit immediately; a failed import is not
-always rolled back. Review destructive SQL and back up the target first.
+Use a script written for the destination engine. The browser accepts SQLite
+SQL only. It applies the script to a staged copy and preserves the original
+if execution or storage fails. For MySQL or MariaDB, use plain SQL without
+`DELIMITER` directives. For PostgreSQL, use `INSERT` statements in place of
+`COPY FROM STDIN` streams or psql commands.
+
+Back up the target first. Native imports can commit some changes before a
+failure or cancellation, particularly MySQL and MariaDB DDL. Desktop SQLite
+rolls back an unclosed transaction and restores foreign-key enforcement.
+
+## Query limits
+
+| Operation | Limit and behavior |
+| --- | --- |
+| Run query | One statement per run in auto-commit mode. Use the script review dialog for multiple statements. |
+| Results | 1,000 rows by default, up to 10,000. Use SQL `LIMIT` to bound the query itself. |
+| Desktop results | 30-second query timeout and a 16 MiB budget for retained values. Large individual values may need extra memory while decoding. |
+| Desktop schema | Up to 1,000 tables in the active database. |
+| Desktop SQL scripts | 120 seconds overall. PostgreSQL also applies a 30-second timeout per statement. |
+| Browser database files | Import up to 128 MiB. The browser saves a copy in IndexedDB. Export a SQLite backup to keep the changed file on disk. |
+
+Desktop drivers can continue reading a result after the grid fills. Cancelling
+a write does not guarantee a rollback. Check the database before retrying.
+Browser storage depends on available space, site origin and browser profile.
+Private windows or clearing site data can remove saved work.
 
 ## Results
 

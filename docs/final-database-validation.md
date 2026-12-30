@@ -36,8 +36,8 @@ This pass exercised the Rust database entry points and frontend tests; it did no
 
 ## Reproduction and evidence
 
-See the [README verification instructions](../README.md#verification) and `scripts/test-databases-windows.ps1`. Use an isolated `astral_test` database only. Never commit credentials or private server addresses.
+See the [database test instructions](development.md#disposable-databases) and [Windows test script](../scripts/test-databases-windows.ps1). Use an isolated `astral_test` database only. Never commit credentials or private server addresses.
 
 The local completed run is identified by `astral-final-db-7cf0478dd37f4871988c81b6694e2a0d` under the testing user's temporary directory. Its `results.json` records all 12 outcomes and links to per-case logs. The workspace also retains `final-database-matrix-rerun.log`, `final-database-native-current.log`, `final-database-frontend-current.log`, and `final-database-keychain.log`. These machine-local logs are excluded from source distribution.
 
-The database CI workflow now includes the acceptance suite for future runs. Changes from this validation pass have not yet been pushed to GitHub or included in a new download.
+This report covers the 0.1.5 beta. See the [database workflow](https://github.com/Kraksz/AstralSQL/actions/workflows/databases.yml) for integration and acceptance runs on later commits.

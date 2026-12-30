@@ -60,6 +60,11 @@ Link the relevant issue, show the behavior before and after the change, and list
 the checks you ran. Call out any checks you left for CI. Prefer a single focused
 change that a reviewer can reproduce. For security concerns, follow [SECURITY.md](SECURITY.md).
 
+The protected `main` branch requires the `frontend`, `native (ubuntu-latest)`
+and `native (windows-latest)` checks. Open the **Checks** tab on the pull
+request to see logs. The [development guide](docs/development.md) explains
+how to reproduce the tests locally.
+
 Use only disposable databases for integration tests. `network_integration` creates
 and drops tables in a database named `astral_test`. Never use a real customer or
 production database. Document behavior changes, test results, and limitations in

@@ -6,7 +6,7 @@ The desktop app uses Tauri 2 and typed SQLx PostgreSQL, MySQL, MariaDB, and SQLi
 
 The canonical Tauri configuration is `src-tauri/tauri.conf.json`. There is deliberately no root-level Tauri config: a second config causes Tauri CLI discovery to select the wrong application directory and ignore the native window/CSP settings.
 
-Install Node.js 22, a current stable Rust toolchain (Rust 1.88 or later), and the [platform prerequisites documented by Tauri](https://v2.tauri.app/start/prerequisites/). Windows needs Microsoft Visual Studio C++ Build Tools (Desktop development with C++, MSVC and Windows SDK) and Microsoft Edge WebView2. macOS needs Xcode Command Line Tools. Linux desktop builds also need WebKitGTK 4.1 and Tauri's listed distribution packages; the credential-vault implementation needs an available Secret Service, D-Bus and its build dependencies.
+For local development, use Node.js 24, a stable Rust toolchain (Rust 1.88 or later) and the [platform prerequisites documented by Tauri](https://v2.tauri.app/start/prerequisites/). Windows needs Microsoft Visual Studio C++ Build Tools (Desktop development with C++, MSVC and Windows SDK) and Microsoft Edge WebView2. macOS needs Xcode Command Line Tools. Linux desktop builds need WebKitGTK 4.1 and Tauri's listed distribution packages. Credential storage on Linux requires a Secret Service provider, D-Bus and its build dependencies.
 
 From the repository root:
 
@@ -27,7 +27,7 @@ npm run desktop:build
 
 `.github/workflows/native.yml` runs formatting and core/SQLite tests on Windows and Ubuntu, then checks the complete Tauri Windows application. PostgreSQL/MySQL/MariaDB integration requires separately provisioned servers and is not represented by the SQLite tests. Signing/notarization certificates and release publishing are not configured.
 
-The Windows development environment now has the stable Rust MSVC toolchain, Visual Studio C++ Build Tools, Windows SDK, and WebView2. All 15 core/connection/SQLite tests pass. Live integration tests pass on MySQL 8.4.11, MariaDB 11.4.10, and PostgreSQL 17.11. A real Windows credential-vault test passes save, identity-bound read, deletion, and missing-entry behavior. macOS/Linux desktop runtime checks and signing remain unverified.
+See [database validation](final-database-validation.md) for the local server and Windows credential-vault results, and [the release checklist](release-checklist.md) for version-specific coverage. macOS and Linux desktop runtime checks and signing remain unverified.
 
 ## Command contract
 
@@ -77,6 +77,6 @@ The native architecture removes Electron and supports low-overhead direct databa
 
 ## Explicit SQL imports
 
-The open_sql_file command opens a native SQL file picker and returns UTF-8 name/sql fields, with a 16 MiB bounded read. import_sql_script accepts connectionId, sql, queryId and uses the shared cancellation registry. It bypasses the single-query parser only for this explicit review/import path. All statements run through the database raw SQL protocol on one acquired connection. Network sessions close afterward to avoid leaking SET/USE or transaction state into future pooled queries. Results are drained without accumulating selected rows. SQLite uses its progress callback for cancellation and preserves its in-memory session; open transactions are rolled back and foreign keys restored. Imports may be partially committed on errors, especially MySQL/MariaDB DDL. See README for format limits.
+The open_sql_file command opens a native SQL file picker and returns UTF-8 name/sql fields, with a 16 MiB bounded read. import_sql_script accepts connectionId, sql, queryId and uses the shared cancellation registry. It bypasses the single-query parser only for this explicit review/import path. All statements run through the database raw SQL protocol on one acquired connection. Network sessions close afterward to avoid leaking SET/USE or transaction state into future pooled queries. Results are drained without accumulating selected rows. SQLite uses its progress callback for cancellation and preserves its in-memory session; open transactions are rolled back and foreign keys restored. Imports may be partially committed on errors, especially MySQL/MariaDB DDL. See [SQL files and limits](handbook/querying.md#sql-files) for supported formats.
 
 Connection setup performs a bounded TCP reachability check before database authentication, distinguishing refused ports and unreachable hosts from SQL errors. No server firewall or listener configuration is changed by the client.
