@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { BookOpen, Plus, SquareTerminal, X } from "lucide-react";
 export interface QueryTab {
   id: string;
@@ -19,12 +20,18 @@ export function Tabs({
   onClose: (id: string) => void;
   onExamples?: () => void;
 }) {
+  const activeTab = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    activeTab.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [activeId]);
+
   return (
     <div className="query-tabs" role="tablist" aria-label="Query editors">
       {tabs.map((tab) => (
         <div
           className={`query-tab ${tab.id === activeId ? "active" : ""}`}
           key={tab.id}
+          ref={tab.id === activeId ? activeTab : undefined}
         >
           <button
             role="tab"
