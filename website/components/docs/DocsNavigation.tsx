@@ -6,7 +6,7 @@ import { BookOpen, Search, ChevronDown, ArrowUpRight } from "lucide-react";
 export const docPages = [
   { href: "/docs", title: "Welcome to Astral", group: "GET STARTED", keywords: "introduction overview quickstart" },
   { href: "/docs/install", title: "Installation", group: "GET STARTED", keywords: "Windows Linux macOS iOS download requirements" },
-  { href: "/docs/querying", title: "Your first query", group: "WORK WITH DATA", keywords: "SQL SQLite import export results save" },
+  { href: "/docs/querying", title: "Your first query", group: "WORK WITH DATA", keywords: "SQL SQLite playground examples sample queries import export results save" },
   { href: "/docs/connections", title: "Remote connections", group: "WORK WITH DATA", keywords: "phpMyAdmin MySQL MariaDB SSH TLS refused timeout password" },
   { href: "/docs/faq", title: "Frequently asked questions", group: "REFERENCE", keywords: "FAQ privacy free antivirus SmartScreen support" },
   { href: "/docs/source", title: "Source & contributing", group: "REFERENCE", keywords: "GitHub GitBook development build license" },

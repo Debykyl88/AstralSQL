@@ -1,7 +1,13 @@
-# Release verification — 0.1.7 beta
+# Release verification — 0.1.8 beta
 
 This document records checks for the source package. It is not a claim that every
 server, operating system, or SQL dialect has been validated.
+
+## 0.1.8 playground examples
+
+- 70 frontend tests and 26 Rust tests passed locally on Windows. The new tests execute the shared SQL files on both demo databases with SQLite writes disabled.
+- Headless Chromium ran all four examples in the production browser build. Checked keyboard search, the empty search state, a 375 px viewport, filter isolation between tabs and hiding examples on a separate SQLite file.
+- Native demo checks cover the database core. The 0.1.8 installer and clean-machine upgrade have not been verified. Manual checks recorded for older versions below remain historical.
 
 ## Automated checks
 

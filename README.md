@@ -1,19 +1,37 @@
 # Astral SQL
 
-A local-first SQL workspace with a Rust/Tauri 2 desktop core, React/TypeScript interface, and a matching celestial blue landing page.
+Run SQLite in your browser or connect directly to SQLite, PostgreSQL, MySQL and MariaDB from the desktop app. Astral SQL uses React and TypeScript for the editor and Rust with Tauri 2 for native connections.
+
+[Try the examples](#try-a-query) · [Read the handbook](docs/handbook/README.md) · [Contribute](CONTRIBUTING.md) · [Find a first issue](https://github.com/Kraksz/AstralSQL/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22)
 
 **Status: functional beta, not a verified production release.** The web app runs real local SQLite. The Rust core passes native SQLite tests and live MySQL 8.4.11, MariaDB 11.4.10, and PostgreSQL 17.11 integration tests. Windows credential-vault storage is tested. Installer signing, platform-wide validation, startup benchmarks, and total process-tree memory measurements remain release work. Sub-40 MB RAM and instant startup are design targets, not measured results.
 
 ## Run the workspace
 
-Requires Node.js 24 LTS and npm.
+For the browser playground, install Git, Node.js 24 LTS and npm. It includes a SQLite database with synthetic data.
 
 ```sh
+git clone https://github.com/Kraksz/AstralSQL.git
+cd AstralSQL
 npm ci
 npm run dev
 ```
 
 Open http://127.0.0.1:1420. The playground starts with 100 synthetic users and related orders, products, and order items. All browser SQL runs in a Web Worker with locally bundled SQLite/WASM. No database relay or analytics is implemented. Fonts are bundled locally.
+
+## Try a query
+
+1. Select **Astral playground** and click **Examples** beside the query tabs.
+2. Choose **Orders by status**. It opens in a new tab so you can edit the SQL before it runs.
+3. Choose **Run query** or press **Ctrl+Enter** (**Cmd+Enter** on macOS). A fresh browser playground shows 50 completed, 25 processing and 25 shipped orders.
+
+![Orders by status open in Query Studio with three result rows](docs/images/playground.png)
+
+Try [the other examples](examples/playground/README.md) or press **Ctrl+K** (**Cmd+K** on macOS) and search for `window` to see how to calculate a running total.
+
+## Make a first contribution
+
+Try the [browser-only contribution path](CONTRIBUTING.md#start-with-the-browser). It covers SQL examples, tests and a focused pull request. You can also [report a reproducible problem](https://github.com/Kraksz/AstralSQL/issues/new/choose) using only the demo data.
 
 ## Run the native desktop app
 

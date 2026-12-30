@@ -53,6 +53,7 @@ import SqlImportDialog from "./components/editor/SqlImportDialog";
 import WorkspaceContextMenu from "./components/layout/WorkspaceContextMenu";
 import { useDatabaseTools } from "./components/database/useDatabaseTools";
 import { validateScriptText, MAX_SCRIPT_BYTES } from "./lib/sqlScript";
+import { playgroundExamples } from "./lib/playgroundExamples";
 import {
   initializeDemo,
   connectDatabase,
@@ -99,8 +100,9 @@ interface HistoryItem {
   error?: string;
 }
 interface QueryViewState {
-  result: QueryResult | null;
-  error: string;
+  result?: QueryResult | null;
+  error?: string;
+  filter?: string;
 }
 const queryContext = (connectionId: string, tabId: string) =>
   JSON.stringify([connectionId, tabId]);
@@ -147,7 +149,6 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [running, setRunning] = useState(false);
   const [workspaceError, setError] = useState("");
-  const [querySearch, setQuerySearch] = useState("");
   const [tableSearch, setTableSearch] = useState("");
   const [maxRows, setMaxRows] = useState(1000);
   const [view, setView] = useState<SidebarView>("database");
@@ -167,7 +168,7 @@ export default function App() {
   const [splitLayout, setSplitLayout] = useState(() =>
     readStored("astral-split-layout", true),
   );
-  const [showPalette, setShowPalette] = useState(false);
+  const [palette, setPalette] = useState<"commands" | "examples" | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(() => window.innerWidth > 760);
   const [inspectorOpen, setInspectorOpen] = useState(false);
   const [toast, setToast] = useState("");
@@ -185,6 +186,7 @@ export default function App() {
   const current =
     tabs.find((t) => t.id === activeTab) || tabs[0] || initialTabs[0];
   const contextKey = queryContext(connectionId, current.id);
+  const querySearch = queryViews[contextKey]?.filter ?? "";
   const result = queryViews[contextKey]?.result ?? null;
   const error = workspaceError || queryViews[contextKey]?.error || "";
   const connection = connections.find((c) => c.id === connectionId);
@@ -277,7 +279,7 @@ export default function App() {
       const key = queryContext(target, tabOverride ?? current.id);
       setQueryViews((previous) => ({
         ...previous,
-        [key]: { result: previous[key]?.result ?? null, error: "" },
+        [key]: { ...previous[key], error: "" },
       }));
       try {
         const data = script
@@ -313,7 +315,7 @@ export default function App() {
         const message = String(e instanceof Error ? e.message : e);
         setQueryViews((previous) => ({
           ...previous,
-          [key]: { result: previous[key]?.result ?? null, error: message },
+          [key]: { ...previous[key], error: message },
         }));
         setHistory((h) =>
           [
@@ -362,6 +364,13 @@ export default function App() {
     }
     const next = tabs.filter((t) => t.id !== id);
     setTabs(next);
+    setQueryViews((previous) => {
+      const remaining = { ...previous };
+      for (const key of Object.keys(remaining)) {
+        if (JSON.parse(key)[1] === id) delete remaining[key];
+      }
+      return remaining;
+    });
     if (activeTab === id) setActiveTab(next[0].id);
   }
   function updateSql(sql: string) {
@@ -602,15 +611,15 @@ export default function App() {
     setError("");
     setQueryViews((previous) => ({
       ...previous,
-      [contextKey]: { result: previous[contextKey]?.result ?? null, error: "" },
+      [contextKey]: { ...previous[contextKey], error: "" },
     }));
   }
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || showGuide || showConnect || showPalette) return;
+      if (e.defaultPrevented || showGuide || showConnect || palette) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setShowPalette((p) => !p);
+        setPalette("commands");
       }
       if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
         e.preventDefault();
@@ -621,13 +630,13 @@ export default function App() {
         saveQuery();
       }
       if (e.key === "Escape") {
-        setShowPalette(false);
+        setPalette(null);
         setExportOpen(false);
       }
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [execute, current, saved, showGuide, showConnect, showPalette]);
+  }, [execute, current, saved, showGuide, showConnect, palette]);
   const tools = useDatabaseTools({
     connection,
     busyRef,
@@ -645,10 +654,19 @@ export default function App() {
     tools.openDeleteRow(key, result, rowIndex, tables, (next) =>
       setQueryViews((previous) => ({
         ...previous,
-        [key]: { result: next, error: "" },
+        [key]: { ...previous[key], result: next, error: "" },
       })),
     );
   }
+  const examples: PaletteAction[] =
+    connection?.id === "demo" && connection.connected
+      ? playgroundExamples.map(({ name, detail, sql }) => ({
+          id: `example-${name}`,
+          label: name,
+          detail: `Example · ${detail}`,
+          run: () => newTab(sql.trim(), name),
+        }))
+      : [];
   const actions: PaletteAction[] = [
     {
       id: "guide",
@@ -717,6 +735,7 @@ export default function App() {
           },
         ]
       : []),
+    ...examples,
     ...tables.map((t) => ({
       id: `table-${t.name}`,
       label: `Open ${t.name}`,
@@ -755,10 +774,10 @@ export default function App() {
         onView={setView}
         onConnections={() => setShowConnections(true)}
         onNew={() => newTab()}
-        onSearch={() => setShowPalette(true)}
+        onSearch={() => setPalette("commands")}
       />
       <Header
-        onSearch={() => setShowPalette(true)}
+        onSearch={() => setPalette("commands")}
         onToggleSidebar={() => setSidebarOpen((s) => !s)}
       />
       <div className="app-body">
@@ -865,6 +884,9 @@ export default function App() {
               }}
               onAdd={() => newTab()}
               onClose={closeTab}
+              onExamples={
+                examples.length ? () => setPalette("examples") : undefined
+              }
             />
             {view !== "database" ? (
               <section className="library-view">
@@ -1127,7 +1149,16 @@ export default function App() {
                           <Filter size={14} />
                           <input
                             value={querySearch}
-                            onChange={(e) => setQuerySearch(e.target.value)}
+                            onChange={(e) => {
+                              const filter = e.target.value;
+                              setQueryViews((previous) => ({
+                                ...previous,
+                                [contextKey]: {
+                                  ...previous[contextKey],
+                                  filter,
+                                },
+                              }));
+                            }}
                             placeholder="Filter results…"
                             aria-label="Filter result rows"
                           />
@@ -1280,7 +1311,7 @@ export default function App() {
               <ShieldCheck size={13} />
               Your queries never pass through our servers.
             </span>
-            <button onClick={() => setShowPalette(true)}>
+            <button onClick={() => setPalette("commands")}>
               Find your flow <kbd>⌘ K</kbd>
             </button>
           </div>
@@ -1419,7 +1450,7 @@ export default function App() {
           <ShieldCheck size={12} />
           {desktop ? "Native Rust runtime" : "Local SQLite · Browser preview"}
           <span className="statusbar-divider" />
-          <span>v0.1.7</span>
+          <span>v0.1.8</span>
           <Sparkles size={12} />
         </div>
       </footer>
@@ -1511,10 +1542,11 @@ export default function App() {
           onDisconnect={(id) => void disconnectActive(id)}
         />
       )}
-      {showPalette && (
+      {palette && (
         <CommandPalette
-          actions={actions}
-          onClose={() => setShowPalette(false)}
+          actions={palette === "examples" ? examples : actions}
+          examplesOnly={palette === "examples"}
+          onClose={() => setPalette(null)}
         />
       )}{" "}
       {toast && (
