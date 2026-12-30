@@ -1,6 +1,7 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import initSqlJs, { type Database, type SqlJsStatic } from "sql.js";
 import { seedDemoDatabase } from "../src/lib/demoData";
+import { playgroundExamples } from "../src/lib/playgroundExamples";
 import {
   executeSql,
   normalizeMaxRows,
@@ -19,6 +20,36 @@ beforeEach(() => {
   seedDemoDatabase(db);
 });
 afterEach(() => db.close());
+
+describe("Playground examples", () => {
+  it.each(playgroundExamples)(
+    "$name runs read-only on the seeded data",
+    ({ sql }) => {
+      db.run("PRAGMA query_only = ON");
+      const result = executeSql(db, sql);
+      expect(result.rows.length).toBeGreaterThan(0);
+      expect(result.truncated).toBe(false);
+      expect(result.rowsAffected).toBe(0);
+    },
+  );
+
+  it("matches the handbook and breaks product ties in a stable order", () => {
+    const run = (name: string) =>
+      executeSql(db, playgroundExamples.find((item) => item.name === name)!.sql)
+        .rows;
+    expect(run("Orders by status")).toEqual([
+      ["completed", 50],
+      ["processing", 25],
+      ["shipped", 25],
+    ]);
+    expect(run("Low stock").map((row) => row[1])).toEqual([21, 37, 41, 48]);
+    expect(run("Top products").slice(0, 2)).toEqual([
+      ["Atlas USB hub", 24],
+      ["Voyager backpack", 24],
+    ]);
+    expect(run("Running sales").at(-1)).toEqual(["2026-09-05", 1461, 7791]);
+  });
+});
 
 describe("SQLite playground engine", () => {
   it("executes real joins over the seeded relational dataset", () => {

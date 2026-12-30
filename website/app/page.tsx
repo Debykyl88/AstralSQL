@@ -367,11 +367,11 @@ export default function Home() {
             <p>
               Windows 10 / 11 · x64
               <br />
-              Native desktop beta · v0.1.7
+              Native desktop beta · v0.1.8
             </p>
             <a
               className="cta-primary"
-              href="/downloads/Astral-SQL-Setup.exe?v=0.1.7"
+              href="/downloads/Astral-SQL-Setup.exe?v=0.1.8"
               download
             >
               Download installer <ArrowDown size={16} />

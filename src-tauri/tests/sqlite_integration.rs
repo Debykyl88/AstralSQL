@@ -233,6 +233,37 @@ async fn cancel_stops_recursive_query_and_preserves_connection() {
 }
 
 #[tokio::test]
+async fn playground_examples_run_on_the_native_demo() {
+    let mut settings = config(":astral-demo:");
+    settings.id = "demo".into();
+    let db = sqlite::connect(&settings).await.unwrap();
+    sqlx::query("PRAGMA query_only = ON")
+        .execute(&db)
+        .await
+        .unwrap();
+    let pool = DatabasePool::Sqlite(db);
+    let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../examples/playground");
+    let mut checked = 0;
+    for entry in std::fs::read_dir(directory).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().and_then(|ext| ext.to_str()) != Some("sql") {
+            continue;
+        }
+        let sql = std::fs::read_to_string(&path).unwrap();
+        let result = pool
+            .execute(&sql, 1000, CancellationToken::new())
+            .await
+            .unwrap_or_else(|error| panic!("{}: {error}", path.display()));
+        assert!(!result.rows.is_empty(), "{}", path.display());
+        assert!(!result.truncated, "{}", path.display());
+        assert_eq!(result.rows_affected, 0, "{}", path.display());
+        checked += 1;
+    }
+    assert!(checked > 0);
+    pool.close().await;
+}
+
+#[tokio::test]
 async fn explicit_demo_has_all_expected_tables_and_rows() {
     let mut demo_config = config(":astral-demo:");
     demo_config.id = "demo".into();

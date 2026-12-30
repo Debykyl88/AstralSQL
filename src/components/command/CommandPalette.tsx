@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Command, Search } from "lucide-react";
+import { ArrowRight, BookOpen, Command, Search } from "lucide-react";
 export interface PaletteAction {
   id: string;
   label: string;
@@ -8,24 +8,36 @@ export interface PaletteAction {
 }
 export default function CommandPalette({
   actions,
+  examplesOnly = false,
   onClose,
 }: {
   actions: PaletteAction[];
+  examplesOnly?: boolean;
   onClose: () => void;
 }) {
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
   const filtered = actions.filter((a) =>
-    (a.label + " " + a.detail).toLowerCase().includes(search.toLowerCase()),
+    (a.label + " " + (a.detail ?? ""))
+      .toLowerCase()
+      .includes(search.trim().toLowerCase()),
   );
+  const active = Math.min(selected, filtered.length - 1);
+  const title = examplesOnly ? "Playground examples" : "Command palette";
   useEffect(() => {
     const last = document.activeElement as HTMLElement;
     ref.current?.querySelector("input")?.focus();
     return () => last?.focus();
   }, []);
+  useEffect(() => {
+    ref.current
+      ?.querySelector(".selected")
+      ?.scrollIntoView({ block: "nearest" });
+  }, [active, search]);
   function run(i: number) {
-    filtered[i]?.run();
+    if (!filtered[i]) return;
+    filtered[i].run();
     onClose();
   }
   return (
@@ -35,21 +47,22 @@ export default function CommandPalette({
         ref={ref}
         role="dialog"
         aria-modal="true"
-        aria-label="Command palette"
+        aria-label={title}
         onClick={(e) => e.stopPropagation()}
         onKeyDown={(e) => {
           if (e.key === "Escape") onClose();
           if (e.key === "ArrowDown") {
             e.preventDefault();
-            setSelected((s) => Math.min(s + 1, filtered.length - 1));
+            if (filtered.length)
+              setSelected(Math.min(active + 1, filtered.length - 1));
           }
           if (e.key === "ArrowUp") {
             e.preventDefault();
-            setSelected((s) => Math.max(0, s - 1));
+            setSelected(Math.max(0, active - 1));
           }
           if (e.key === "Enter") {
             e.preventDefault();
-            run(selected);
+            run(active);
           }
           if (e.key === "Tab") {
             e.preventDefault();
@@ -60,27 +73,51 @@ export default function CommandPalette({
         <div className="command-input">
           <Search size={20} />
           <input
-            aria-label="Search commands"
+            role="combobox"
+            aria-label={examplesOnly ? "Search examples" : "Search commands"}
+            aria-expanded="true"
+            aria-controls="palette-options"
+            aria-activedescendant={
+              active >= 0 ? `palette-option-${active}` : undefined
+            }
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
               setSelected(0);
             }}
-            placeholder="Where would you like to go?"
+            placeholder={
+              examplesOnly
+                ? "Find a query by name or topic"
+                : "Where would you like to go?"
+            }
           />
           <kbd>esc</kbd>
         </div>
-        <div className="command-heading">YOUR WORKSPACE</div>
-        <div className="command-items">
+        <div className="command-heading">
+          {examplesOnly
+            ? "PLAYGROUND EXAMPLES · OPENS IN A NEW TAB"
+            : "YOUR WORKSPACE"}
+        </div>
+        <div
+          className="command-items"
+          id="palette-options"
+          role="listbox"
+          aria-label={title}
+        >
           {filtered.length ? (
             filtered.map((a, i) => (
               <button
                 key={a.id}
-                className={i === selected ? "selected" : ""}
+                id={`palette-option-${i}`}
+                role="option"
+                tabIndex={-1}
+                aria-selected={i === active}
+                className={i === active ? "selected" : ""}
+                onMouseDown={(e) => e.preventDefault()}
                 onClick={() => run(i)}
-                onMouseEnter={() => setSelected(i)}
+                onMouseMove={() => setSelected(i)}
               >
-                <Command size={16} />
+                {examplesOnly ? <BookOpen size={16} /> : <Command size={16} />}
                 <span>
                   {a.label}
                   <small>{a.detail}</small>
@@ -89,11 +126,14 @@ export default function CommandPalette({
               </button>
             ))
           ) : (
-            <p>No matching commands.</p>
+            <p role="status">
+              {examplesOnly ? "No matching examples." : "No matching commands."}
+            </p>
           )}
         </div>
         <footer>
-          ↑ ↓ to navigate <span>↵ to select</span>
+          ↑ ↓ to navigate{" "}
+          <span>{examplesOnly ? "↵ to open" : "↵ to select"}</span>
         </footer>
       </div>
     </div>

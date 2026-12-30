@@ -277,9 +277,25 @@
 .astral-studio .query-tab.active > button:first-child {
   color: #d3f0ff;
 }
-.astral-studio .tab-dot,
-.astral-studio .tab-hint {
+.astral-studio .tab-dot {
   display: none;
+}
+.query-examples {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 6px;
+  padding: 7px 9px;
+  color: #a4dafa;
+  background: #142b3c;
+  border: 1px solid #2b5069;
+  border-radius: 7px;
+  font-size: 11px;
+}
+.query-examples:hover,
+.query-examples:focus-visible {
+  background: #1a3e55;
+  color: #e0f5ff;
 }
 .astral-studio .editor-toolbar {
   background: #0b1622;
