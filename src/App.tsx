@@ -177,6 +177,8 @@ export default function App() {
   const [inspectorOpen, setInspectorOpen] = useState(false);
   const [toast, setToast] = useState("");
   const [exportOpen, setExportOpen] = useState(false);
+  const exportButton = useRef<HTMLButtonElement>(null);
+  const exportContainer = useRef<HTMLDivElement>(null);
   const queryId = useRef("");
   const fileInput = useRef<HTMLInputElement>(null);
   const sqlFileInput = useRef<HTMLInputElement>(null);
@@ -193,9 +195,25 @@ export default function App() {
   const querySearch = queryViews[contextKey]?.filter ?? "";
   const result = queryViews[contextKey]?.result ?? null;
   const exportSummary = useMemo(
-    () => (result ? exportRowSummary(result, querySearch) : null),
-    [result, querySearch],
+    () => (exportOpen && result ? exportRowSummary(result, querySearch) : null),
+    [exportOpen, result, querySearch],
   );
+  useEffect(() => {
+    if (!exportOpen) return;
+    const dismissOutside = (event: Event) => {
+      if (
+        event.target instanceof Node &&
+        !exportContainer.current?.contains(event.target)
+      )
+        setExportOpen(false);
+    };
+    document.addEventListener("pointerdown", dismissOutside);
+    document.addEventListener("focusin", dismissOutside);
+    return () => {
+      document.removeEventListener("pointerdown", dismissOutside);
+      document.removeEventListener("focusin", dismissOutside);
+    };
+  }, [exportOpen]);
   const error = workspaceError || queryViews[contextKey]?.error || "";
   const connection = connections.find((c) => c.id === connectionId);
   const selectedTable =
@@ -1187,10 +1205,23 @@ export default function App() {
                             </select>
                           </label>
                           <span className="toolbar-divider" />
-                          <div className="export-container">
+                          <div
+                            className="export-container"
+                            ref={exportContainer}
+                            onKeyDown={(event) => {
+                              if (event.key === "Escape" && exportOpen) {
+                                event.preventDefault();
+                                setExportOpen(false);
+                                exportButton.current?.focus();
+                              }
+                            }}
+                          >
                             <button
+                              ref={exportButton}
                               className="export-button"
-                              aria-haspopup="menu"
+                              aria-controls={
+                                exportOpen ? "export-options" : undefined
+                              }
                               aria-expanded={exportOpen}
                               disabled={!result && (desktop || !connection)}
                               onClick={() => setExportOpen((x) => !x)}
@@ -1202,7 +1233,8 @@ export default function App() {
                             {exportOpen && (
                               <div
                                 className="export-menu"
-                                role="menu"
+                                id="export-options"
+                                role="group"
                                 aria-label="Export options"
                               >
                                 {exportSummary && (
@@ -1218,7 +1250,6 @@ export default function App() {
                                   </div>
                                 )}
                                 <button
-                                  role="menuitem"
                                   aria-describedby={
                                     exportSummary
                                       ? "export-row-summary"
@@ -1230,7 +1261,6 @@ export default function App() {
                                   Export as CSV
                                 </button>
                                 <button
-                                  role="menuitem"
                                   aria-describedby={
                                     exportSummary
                                       ? "export-row-summary"
@@ -1243,7 +1273,6 @@ export default function App() {
                                 </button>
                                 {!desktop && (
                                   <button
-                                    role="menuitem"
                                     onClick={() => {
                                       setExportOpen(false);
                                       void downloadDatabase(connectionId).catch(

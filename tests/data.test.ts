@@ -338,7 +338,7 @@ describe("portable result exports", () => {
       hiddenRows: 2,
       filterActive: true,
       label: "Exports all 3 rows",
-      detail: "Showing 1 (2 hidden by filter included)",
+      detail: "Showing 1. The file includes 2 hidden rows.",
     });
 
     // No matches
@@ -349,7 +349,7 @@ describe("portable result exports", () => {
       hiddenRows: 3,
       filterActive: true,
       label: "Exports all 3 rows",
-      detail: "Showing 0 (3 hidden by filter included)",
+      detail: "Showing 0. The file includes 3 hidden rows.",
     });
 
     // Truncated query still reports the number of returned rows
@@ -361,5 +361,28 @@ describe("portable result exports", () => {
     expect(truncated.visibleRows).toBe(1);
     expect(truncated.hiddenRows).toBe(2);
     expect(truncated.label).toBe("Exports all 3 rows");
+  });
+
+  it("counts returned rows when a filter hides one row or the result is empty", () => {
+    const result: QueryResult = {
+      columns: [{ name: "color", dataType: "TEXT" }],
+      rows: [["Blue"], ["Red"]],
+      rowsAffected: 0,
+      elapsedMs: 1,
+      truncated: false,
+    };
+    expect(exportRowSummary(result, " BLUE ").detail).toBe(
+      "Showing 1. The file includes 1 hidden row.",
+    );
+    expect(exportRowSummary({ ...result, rows: [] }, "red")).toMatchObject({
+      label: "Exports 0 rows",
+      detail: null,
+    });
+    expect(
+      exportRowSummary({ ...result, rows: [["Blue"]] }, " "),
+    ).toMatchObject({
+      label: "Exports 1 row",
+      filterActive: false,
+    });
   });
 });

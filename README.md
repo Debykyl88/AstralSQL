@@ -50,7 +50,9 @@ A fresh browser playground returns **50 completed**, **25 processing** and **25 
 | [Top products](examples/playground/units-sold.sql) | `JOIN` and `SUM` | Two products tie at 24 units each. Compare units sold with order lines. |
 | [Running sales](examples/playground/running-sales.sql) | Window functions | The last day adds 1,461 to bring the running total to 7,791. |
 
-The desktop demo uses different data. See the [examples guide](examples/playground/README.md) for all four queries and how to check your results.
+The [v0.1.8 browser package](https://github.com/Kraksz/AstralSQL/releases/tag/v0.1.8) includes the four queries above. [Running from source](#run-the-workspace) adds [Unsold products](examples/playground/unsold-products.sql). Its `NOT EXISTS` query finds six products that have never appeared in a completed order. The [examples guide](examples/playground/README.md) explains why the status check belongs inside the subquery.
+
+These results use the sample data in the browser. The desktop demo uses different data.
 
 ## Browser or desktop?
 
@@ -71,7 +73,7 @@ The desktop demo uses different data. See the [examples guide](examples/playgrou
 - **Move data.** Export result sets as CSV or JSON, save a SQLite backup or [review a SQL script](docs/handbook/querying.md#sql-files) before importing it.
 
 > [!TIP]
-> The grid filter only changes what you see. **CSV and JSON include all returned rows**, even hidden ones. Add a `WHERE` clause to the SQL and rerun it to export a subset.
+> The grid filter only changes what you see. **CSV and JSON include all returned rows**, even hidden ones. In the source build, open **Export** to check how many rows the file will contain. To export a subset, add a `WHERE` clause and run the query again.
 
 | Action | Windows and Linux | macOS |
 | --- | --- | --- |
