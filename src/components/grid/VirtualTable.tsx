@@ -11,7 +11,7 @@ import {
   Trash2,
 } from "lucide-react";
 import type { QueryResult } from "../../lib/types";
-import { formatCell } from "./exportUtils";
+import { formatCell, rowMatchesFilter } from "./exportUtils";
 
 export interface VirtualTableProps {
   result: QueryResult;
@@ -47,13 +47,7 @@ export function VirtualTable({
     const search = filter.trim().toLowerCase();
     const matching = result.rows
       .map((cells, index) => ({ cells, index }))
-      .filter(
-        (row) =>
-          !search ||
-          row.cells.some((cell) =>
-            formatCell(cell).toLowerCase().includes(search),
-          ),
-      );
+      .filter((row) => rowMatchesFilter(row.cells, search));
     if (sort)
       matching.sort((left, right) => {
         const a = left.cells[sort.index];

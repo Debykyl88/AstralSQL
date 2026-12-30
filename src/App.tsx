@@ -1,5 +1,5 @@
 import ConnectionGuideDialog from "./components/help/ConnectionGuideDialog";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlignLeft,
   ArrowDownToLine,
@@ -69,7 +69,11 @@ import {
   openSqlFile,
   importSqlScript,
 } from "./components/editor/queryRunner";
-import { exportToCsv, exportToJson } from "./components/grid/exportUtils";
+import {
+  exportRowSummary,
+  exportToCsv,
+  exportToJson,
+} from "./components/grid/exportUtils";
 import {
   DEFAULT_QUERY,
   DRIVER_LABELS,
@@ -188,6 +192,10 @@ export default function App() {
   const contextKey = queryContext(connectionId, current.id);
   const querySearch = queryViews[contextKey]?.filter ?? "";
   const result = queryViews[contextKey]?.result ?? null;
+  const exportSummary = useMemo(
+    () => (result ? exportRowSummary(result, querySearch) : null),
+    [result, querySearch],
+  );
   const error = workspaceError || queryViews[contextKey]?.error || "";
   const connection = connections.find((c) => c.id === connectionId);
   const selectedTable =
@@ -1182,6 +1190,8 @@ export default function App() {
                           <div className="export-container">
                             <button
                               className="export-button"
+                              aria-haspopup="menu"
+                              aria-expanded={exportOpen}
                               disabled={!result && (desktop || !connection)}
                               onClick={() => setExportOpen((x) => !x)}
                             >
@@ -1190,14 +1200,42 @@ export default function App() {
                               <ChevronDown size={12} />
                             </button>
                             {exportOpen && (
-                              <div className="export-menu">
+                              <div
+                                className="export-menu"
+                                role="menu"
+                                aria-label="Export options"
+                              >
+                                {exportSummary && (
+                                  <div
+                                    id="export-row-summary"
+                                    className="export-menu-note"
+                                    role="note"
+                                  >
+                                    <strong>{exportSummary.label}</strong>
+                                    {exportSummary.detail && (
+                                      <span>{exportSummary.detail}</span>
+                                    )}
+                                  </div>
+                                )}
                                 <button
+                                  role="menuitem"
+                                  aria-describedby={
+                                    exportSummary
+                                      ? "export-row-summary"
+                                      : undefined
+                                  }
                                   disabled={!result}
                                   onClick={() => exportResult("csv")}
                                 >
                                   Export as CSV
                                 </button>
                                 <button
+                                  role="menuitem"
+                                  aria-describedby={
+                                    exportSummary
+                                      ? "export-row-summary"
+                                      : undefined
+                                  }
                                   disabled={!result}
                                   onClick={() => exportResult("json")}
                                 >
@@ -1205,6 +1243,7 @@ export default function App() {
                                 </button>
                                 {!desktop && (
                                   <button
+                                    role="menuitem"
                                     onClick={() => {
                                       setExportOpen(false);
                                       void downloadDatabase(connectionId).catch(

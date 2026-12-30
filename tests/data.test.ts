@@ -7,7 +7,11 @@ import {
   normalizeMaxRows,
   readSchema,
 } from "../src/lib/sqliteEngine";
-import { toCsv, toJson } from "../src/components/grid/exportUtils";
+import {
+  exportRowSummary,
+  toCsv,
+  toJson,
+} from "../src/components/grid/exportUtils";
 import type { QueryResult } from "../src/lib/types";
 
 let SQL: SqlJsStatic;
@@ -267,5 +271,65 @@ describe("portable result exports", () => {
       rows: [[1, 9223372036854775807n]],
     });
     expect(JSON.parse(json)).toEqual([{ id: 1, id_2: "9223372036854775807" }]);
+  });
+
+  it("summarizes exported rows for empty filter, partial match, no match, and truncated results", () => {
+    const grouped: QueryResult = {
+      columns: [
+        { name: "status", dataType: "TEXT" },
+        { name: "order_count", dataType: "INTEGER" },
+      ],
+      rows: [
+        ["completed", 50],
+        ["processing", 25],
+        ["shipped", 25],
+      ],
+      rowsAffected: 0,
+      elapsedMs: 1,
+      truncated: false,
+    };
+
+    // Empty filter
+    const unfiltered = exportRowSummary(grouped, "");
+    expect(unfiltered).toEqual({
+      totalRows: 3,
+      visibleRows: 3,
+      hiddenRows: 0,
+      filterActive: false,
+      label: "Exports 3 rows",
+      detail: null,
+    });
+
+    // One match (repro from #2)
+    const oneMatch = exportRowSummary(grouped, "shipped");
+    expect(oneMatch).toEqual({
+      totalRows: 3,
+      visibleRows: 1,
+      hiddenRows: 2,
+      filterActive: true,
+      label: "Exports all 3 rows",
+      detail: "Showing 1 (2 hidden by filter included)",
+    });
+
+    // No matches
+    const noMatch = exportRowSummary(grouped, "cancelled");
+    expect(noMatch).toEqual({
+      totalRows: 3,
+      visibleRows: 0,
+      hiddenRows: 3,
+      filterActive: true,
+      label: "Exports all 3 rows",
+      detail: "Showing 0 (3 hidden by filter included)",
+    });
+
+    // Truncated query still reports the number of returned rows
+    const truncated = exportRowSummary(
+      { ...grouped, truncated: true },
+      "processing",
+    );
+    expect(truncated.totalRows).toBe(3);
+    expect(truncated.visibleRows).toBe(1);
+    expect(truncated.hiddenRows).toBe(2);
+    expect(truncated.label).toBe("Exports all 3 rows");
   });
 });
