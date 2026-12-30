@@ -3,7 +3,7 @@
   display: grid;
   grid-template-columns: 72px minmax(0, 1fr);
   grid-template-rows: 56px minmax(0, 1fr) 27px;
-  min-width: 360px;
+  min-width: 320px;
   background: #050a12;
 }
 
@@ -181,6 +181,7 @@
 }
 .astral-studio .workspace {
   padding: 0 25px;
+  overflow-y: auto;
   background: radial-gradient(
     ellipse at 55% -40%,
     #123c51 0%,
@@ -249,6 +250,9 @@
   box-shadow: 0 16px 40px #0002;
   background: #0b1420;
 }
+.astral-studio .workbench:not(.library-workbench) {
+  min-height: 540px;
+}
 .astral-studio .query-tabs {
   background: #101d2a;
   min-height: 47px;
@@ -304,6 +308,10 @@
   border-color: #23394b;
   gap: 6px;
 }
+.astral-studio .editor-context,
+.astral-studio .editor-context select {
+  min-width: 0;
+}
 .astral-studio .editor-context select {
   max-width: 155px;
   font-size: 11px;
@@ -314,6 +322,7 @@
   display: none;
 }
 .astral-studio .run-button {
+  white-space: nowrap;
   border-radius: 7px;
   color: #052b42;
   background: #9ddfff;
@@ -360,6 +369,22 @@
   padding: 0 12px;
   border-color: #1e3446;
   gap: 10px;
+}
+.astral-studio .row-filter,
+.astral-studio .row-filter input {
+  min-width: 0;
+}
+.astral-studio .result-controls > div {
+  flex-shrink: 0;
+}
+/* In a stacked workspace the editor leaves more room above the export button.
+   The results grid keeps its own scroll container while the menu is open. */
+.astral-studio .results-content:has(.export-menu) {
+  overflow: visible;
+}
+.astral-studio .export-menu {
+  top: auto;
+  bottom: calc(100% + 6px);
 }
 .astral-studio .data-grid-header {
   background: #102130;
@@ -514,6 +539,7 @@
 }
 @media (min-width: 1180px) {
   .astral-studio.split-layout .workbench:not(.library-workbench) {
+    min-height: 356px;
     display: grid;
     grid-template-columns: minmax(350px, 0.9fr) minmax(390px, 1.1fr);
     grid-template-rows: 47px 49px minmax(0, 1fr) auto 33px;
@@ -551,6 +577,10 @@
     grid-row: 3;
     min-height: 0;
     overflow: hidden;
+  }
+  .astral-studio.split-layout .export-menu {
+    top: calc(100% + 6px);
+    bottom: auto;
   }
   .split-layout .query-error {
     grid-column: 2;
@@ -704,6 +734,79 @@
   }
   .connection-manager {
     padding: 22px;
+  }
+}
+@media (max-width: 500px) {
+  .astral-studio .workspace-heading {
+    padding: 10px 0;
+    margin-bottom: 10px;
+  }
+  .astral-studio .workspace-title-row {
+    margin-top: 5px;
+  }
+  .astral-studio .workspace h1 {
+    font-size: 21px;
+  }
+  .astral-studio .workspace-title-row p span {
+    padding: 0 2px;
+  }
+  .astral-studio .editor-toolbar {
+    min-height: 69px;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 5px;
+    padding: 5px 8px;
+  }
+  .astral-studio .editor-actions {
+    justify-content: space-between;
+    gap: 2px;
+  }
+  .astral-studio .editor-actions .icon-button {
+    display: grid;
+  }
+  .astral-studio .run-button {
+    padding: 7px;
+  }
+  .astral-studio .editor-actions .toolbar-divider,
+  .astral-studio .result-tabs button svg,
+  .astral-studio .query-tab > button:first-child > svg,
+  .astral-studio .row-filter svg,
+  .astral-studio .result-controls .toolbar-divider {
+    display: none;
+  }
+  .astral-studio .result-tabs button {
+    padding: 0 5px;
+    gap: 3px;
+    font-size: 10px;
+  }
+  .astral-studio .results-toolbar {
+    padding: 0 4px;
+  }
+  .astral-studio .query-tabs {
+    padding: 7px 5px;
+  }
+  .astral-studio .query-examples {
+    gap: 4px;
+    padding: 7px 5px;
+  }
+  .astral-studio .query-tabs > .icon-button {
+    margin: 0 2px;
+  }
+  .astral-studio .result-controls {
+    padding: 0 7px;
+    gap: 5px;
+  }
+}
+@media (max-width: 359px) {
+  .astral-studio .query-examples svg {
+    display: none;
+  }
+  .astral-studio .query-tab > button:first-child {
+    padding-left: 3px;
+  }
+  .astral-studio .tab-close {
+    padding-inline: 5px;
   }
 }
 .sql-import-dialog {

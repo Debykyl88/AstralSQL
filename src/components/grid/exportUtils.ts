@@ -128,7 +128,7 @@ export function exportRowSummary(
       hiddenRows,
       filterActive,
       label: `Exports all ${formatCount(totalRows)} ${rowWord}`,
-      detail: `Showing ${formatCount(visibleRows)} (${formatCount(hiddenRows)} hidden by filter included)`,
+      detail: `Showing ${formatCount(visibleRows)}. The file includes ${formatCount(hiddenRows)} hidden ${hiddenRows === 1 ? "row" : "rows"}.`,
     };
   }
 

@@ -63,8 +63,11 @@ Private windows or clearing site data can remove saved work.
 
 Each connection and tab has its own result filter. Running a successful query
 clears the filter for that result. CSV and JSON exports include all returned
-rows, even when a filter hides some of them. Use a SQL `WHERE` clause to limit
-which rows you export. Increase the result cap and rerun if needed.
+rows, even when a filter hides some of them. For example, filter the three
+**Orders by status** rows by `shipped`. The grid shows one row and the export
+contains three. The source build shows this count when you open **Export**.
+Use a SQL `WHERE` clause to limit which rows you export. Increase the result
+cap and rerun if needed.
 Browser downloads can require permission. Interactive transactions are not
 implemented; use SQL for data changes other than deleting a row.
 
