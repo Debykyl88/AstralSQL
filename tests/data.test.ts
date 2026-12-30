@@ -47,7 +47,37 @@ describe("Playground examples", () => {
       ["Atlas USB hub", 24],
       ["Voyager backpack", 24],
     ]);
+    const unsoldNames = run("Unsold products").map((row) => row[0]);
+    expect(unsoldNames).toHaveLength(6);
+    expect(unsoldNames).toContain("Stellar monitor");
     expect(run("Running sales").at(-1)).toEqual(["2026-09-05", 1461, 7791]);
+  });
+
+  it("includes products with no order lines at all in Unsold products", () => {
+    const disposable = new SQL.Database();
+    try {
+      disposable.run(`
+        CREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT, stock INTEGER, price INTEGER);
+        CREATE TABLE orders (id INTEGER PRIMARY KEY, status TEXT);
+        CREATE TABLE order_items (id INTEGER PRIMARY KEY, order_id INTEGER, product_id INTEGER, quantity INTEGER);
+        INSERT INTO products VALUES
+          (1, 'Completed product', 10, 100),
+          (2, 'Processing-only product', 15, 200),
+          (3, 'Never ordered product', 20, 300);
+        INSERT INTO orders VALUES (10, 'completed'), (11, 'processing');
+        INSERT INTO order_items VALUES (100, 10, 1, 1), (101, 11, 2, 2);
+      `);
+      const sql = playgroundExamples.find(
+        (item) => item.name === "Unsold products",
+      )!.sql;
+      const result = executeSql(disposable, sql);
+      expect(result.rows).toEqual([
+        ["Processing-only product", 15, 200],
+        ["Never ordered product", 20, 300],
+      ]);
+    } finally {
+      disposable.close();
+    }
   });
 });
 
