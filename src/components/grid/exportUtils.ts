@@ -76,5 +76,74 @@ export function exportToJson(
   download(toJson(result), filename, "application/json;charset=utf-8");
 }
 
+export function rowMatchesFilter(cells: unknown[], search: string): boolean {
+  return (
+    !search ||
+    cells.some((cell) => formatCell(cell).toLowerCase().includes(search))
+  );
+}
+
+export interface ExportRowSummary {
+  totalRows: number;
+  visibleRows: number;
+  hiddenRows: number;
+  filterActive: boolean;
+  label: string;
+  detail: string | null;
+}
+
+export function exportRowSummary(
+  result: QueryResult,
+  filter: string,
+): ExportRowSummary {
+  const totalRows = result.rows.length;
+  const search = filter.trim().toLowerCase();
+  const filterActive = search.length > 0;
+  const visibleRows = filterActive
+    ? result.rows.reduce(
+        (count, cells) => count + (rowMatchesFilter(cells, search) ? 1 : 0),
+        0,
+      )
+    : totalRows;
+  const hiddenRows = Math.max(0, totalRows - visibleRows);
+  const rowWord = totalRows === 1 ? "row" : "rows";
+
+  const formatCount = (value: number) => value.toLocaleString("en-US");
+
+  if (!filterActive) {
+    return {
+      totalRows,
+      visibleRows,
+      hiddenRows,
+      filterActive,
+      label: `Exports ${formatCount(totalRows)} ${rowWord}`,
+      detail: null,
+    };
+  }
+
+  if (hiddenRows > 0) {
+    return {
+      totalRows,
+      visibleRows,
+      hiddenRows,
+      filterActive,
+      label: `Exports all ${formatCount(totalRows)} ${rowWord}`,
+      detail: `Showing ${formatCount(visibleRows)} (${formatCount(hiddenRows)} hidden by filter included)`,
+    };
+  }
+
+  return {
+    totalRows,
+    visibleRows,
+    hiddenRows,
+    filterActive,
+    label: `Exports ${formatCount(totalRows)} ${rowWord}`,
+    detail:
+      totalRows > 0
+        ? `Showing ${formatCount(visibleRows)} (all returned rows match filter)`
+        : null,
+  };
+}
+
 export const exportCSV = exportToCsv;
 export const exportJSON = exportToJson;
