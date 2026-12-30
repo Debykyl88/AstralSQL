@@ -3,11 +3,11 @@
 Astral SQL is a beta database client. The latest beta is the supported development
 version; older versions may not receive fixes independently.
 
-Report a vulnerability through the repository's **Security → Report a
-vulnerability** page after the owner enables private vulnerability reporting.
-If that option is unavailable, ask the maintainer to enable a private reporting
-channel before sending exploit details. Do not post credentials or sensitive
-database contents in a public issue.
+Use [GitHub's private vulnerability report form](https://github.com/Kraksz/AstralSQL/security/advisories/new)
+for security issues. You can also find it under **Security → Report a vulnerability**.
+If you cannot access the form, request a private contact channel without
+describing the vulnerability in public. Omit credentials, connection strings
+and sensitive database contents from all reports.
 
 Include the affected version, operating system, database engine, a minimal
 reproduction using synthetic data, impact, and any proposed fix.

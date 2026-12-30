@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 228" width="1200" height="228" role="img" aria-labelledby="name description">
+  <title id="name">Astral SQL</title>
+  <desc id="description">The Astral star and wordmark beside a stack of three blue database disks, framed by an orbit of stars.</desc>
+  <defs>
+    <linearGradient id="sky" x2="1" y2=".25">
+      <stop stop-color="#08111f"/>
+      <stop offset=".48" stop-color="#0b1c2f"/>
+      <stop offset="1" stop-color="#061421"/>
+    </linearGradient>
+    <radialGradient id="aurora">
+      <stop stop-color="#008ed3" stop-opacity=".46"/>
+      <stop offset="1" stop-color="#0865a5" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="stream" x1="0" x2="1" y2="0">
+      <stop stop-color="#3296cc" stop-opacity="0"/>
+      <stop offset=".36" stop-color="#53cbff"/>
+      <stop offset=".67" stop-color="#2aa8ff"/>
+      <stop offset="1" stop-color="#7fe1ff" stop-opacity=".14"/>
+    </linearGradient>
+    <linearGradient id="metal">
+      <stop stop-color="#095585"/>
+      <stop offset=".24" stop-color="#1386b4"/>
+      <stop offset=".56" stop-color="#0a4f81"/>
+      <stop offset="1" stop-color="#071936"/>
+    </linearGradient>
+    <linearGradient id="top" x1=".8" x2=".2" y1="0" y2="1">
+      <stop stop-color="#b2ecff"/>
+      <stop offset=".6" stop-color="#45c3fa"/>
+      <stop offset="1" stop-color="#1685c6"/>
+    </linearGradient>
+    <pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="13" cy="13" r="1" fill="#86d8ff" opacity=".19"/>
+    </pattern>
+    <clipPath id="frame"><rect width="1200" height="228" rx="22"/></clipPath>
+    <path id="wave" d="M385 225C676 247 673 -5 929 123S1141 52 1288 40" fill="none" stroke="url(#stream)"/>
+    <path id="star" d="M0 -27 6.8 -6.8 27 0 6.8 6.8 0 27 -6.8 6.8 -27 0 -6.8 -6.8Z"/>
+    <g id="disk" stroke="#88deff" stroke-width="1.6">
+      <path d="M-78 0v26a78 23 0 0 0 156 0V0Z" fill="url(#metal)"/>
+      <ellipse rx="78" ry="23" fill="url(#top)"/>
+      <g fill="#b9f4ff" stroke="none">
+        <circle cx="44" cy="30" r="3"/>
+        <circle cx="56" cy="27" r="3"/>
+      </g>
+    </g>
+  </defs>
+  <g clip-path="url(#frame)">
+    <path fill="url(#sky)" d="M0 0h1200v228H0Z"/>
+    <path fill="url(#grid)" d="M620 0h580v228H620Z"/>
+    <ellipse cx="903" cy="126" rx="400" ry="228" fill="url(#aurora)"/>
+    <ellipse cx="142" cy="108" rx="220" ry="202" fill="url(#aurora)" opacity=".55"/>
+    <g stroke-width="1.4">
+      <use xlink:href="#wave" transform="translate(0 60) scale(1 .60)" opacity=".12"/>
+      <use xlink:href="#wave" transform="translate(0 50) scale(1 .66)" opacity=".18"/>
+      <use xlink:href="#wave" transform="translate(0 40) scale(1 .73)" opacity=".24"/>
+      <use xlink:href="#wave" transform="translate(0 30) scale(1 .80)" opacity=".32"/>
+      <use xlink:href="#wave" transform="translate(0 20) scale(1 .86)" opacity=".4"/>
+      <use xlink:href="#wave" transform="translate(0 10) scale(1 .93)" opacity=".52"/>
+      <use xlink:href="#wave" opacity=".68"/>
+      <use xlink:href="#wave" transform="translate(0 -10) scale(1 1.07)" opacity=".43"/>
+      <use xlink:href="#wave" transform="translate(0 -20) scale(1 1.14)" opacity=".27"/>
+      <use xlink:href="#wave" transform="translate(0 -30) scale(1 1.21)" opacity=".15"/>
+    </g>
+    <g transform="translate(137 114) scale(2.16)">
+      <use xlink:href="#star" fill="#bae6fd"/>
+      <path d="M0 -27 6.8 -6.8 27 0 6.8 6.8 0 27Z" fill="#38bdf8"/>
+      <circle r="21" fill="none" stroke="#7dd3fc" stroke-width=".66" opacity=".56"/>
+    </g>
+    <g font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
+      <text x="218" y="146" textLength="250" lengthAdjust="spacingAndGlyphs" font-size="100" font-weight="700" letter-spacing="-3" fill="#f3faff">astral</text>
+      <text x="491" y="145" font-size="51" font-weight="500" letter-spacing="8" fill="#8bdcff">SQL</text>
+    </g>
+    <g transform="translate(929 110)">
+      <path d="M-216 0a216 54 0 0 1 432 0" transform="rotate(-17)" fill="none" stroke="#87dcff" opacity=".55"/>
+      <use xlink:href="#disk" y="26"/>
+      <use xlink:href="#disk" y="-13"/>
+      <use xlink:href="#disk" y="-52"/>
+      <path d="M-216 0a216 54 0 0 0 432 0" transform="rotate(-17)" fill="none" stroke="#a3e6ff" stroke-width="1.5"/>
+      <circle cx="-187" cy="27" transform="rotate(-17)" r="5.5" fill="#c6f7ff"/>
+      <circle cx="187" cy="-27" transform="rotate(-17)" r="4" fill="#8ddfff"/>
+    </g>
+    <g fill="#d2f4ff">
+      <use xlink:href="#star" transform="translate(760 50) scale(.5)"/>
+      <use xlink:href="#star" transform="translate(1110 176) scale(.39)"/>
+      <use xlink:href="#star" transform="translate(676 175) scale(.25)"/>
+      <circle cx="819" cy="32" r="2"/><circle cx="713" cy="81" r="1.8"/>
+      <circle cx="1043" cy="200" r="2.4"/><circle cx="1132" cy="149" r="2"/>
+      <circle cx="580" cy="41" r="2"/><circle cx="348" cy="186" r="1.7"/>
+    </g>
+  </g>
+</svg>

@@ -1,5 +1,21 @@
 # Installation
 
+## Browser playground
+
+Download the browser ZIP from [Astral SQL 0.1.8 beta](https://github.com/Kraksz/AstralSQL/releases/tag/v0.1.8).
+Choose `astral-sql-playground-0.1.8.zip` from the assets. The source archives
+need a build. Extract the browser ZIP and run `node start.mjs` with Node.js 24
+from the folder containing that file. Keep the terminal open and visit
+[the local playground](http://127.0.0.1:1420/). Try [your first query](querying.md).
+
+Press Ctrl+C in the terminal to stop the server. If port 1420 is busy,
+check for another running instance of the playground or the development
+server. Opening `index.html` directly can prevent the SQLite worker from loading.
+
+The browser app stores local data under this site address in your browser
+profile. Use a fresh profile if you use the same address for other projects.
+Export a backup before clearing site data.
+
 ## Windows
 
 Download the Windows beta from the Astral site. It supports Windows 10/11 x64 and
